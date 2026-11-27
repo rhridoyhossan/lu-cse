@@ -59,9 +59,9 @@ export default function ClientDashboard({
   const [selectedCourse, setSelectedCourse] = useState(
     theoryCourses[0]?.course_code || "CSE-1101",
   );
-  const [syncingTarget, setSyncingTarget] = useState<"routine" | "drive" | null>(
-    null,
-  );
+  const [syncingTarget, setSyncingTarget] = useState<
+    "routine" | "drive" | "drive-all" | null
+  >(null);
   const [syncMessage, setSyncMessage] = useState<{
     type: "ok" | "err";
     text: string;
@@ -197,7 +197,9 @@ export default function ClientDashboard({
     setViewMode("Edit");
   };
 
-  const handleCacheSync = async (target: "routine" | "drive") => {
+  const handleCacheSync = async (
+    target: "routine" | "drive" | "drive-all",
+  ) => {
     if (syncingTarget) return;
     setSyncingTarget(target);
     setSyncMessage(null);
@@ -350,6 +352,22 @@ export default function ClientDashboard({
                 size={13}
                 className={
                   syncingTarget === "drive"
+                    ? "animate-spin shrink-0"
+                    : "shrink-0"
+                }
+              />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleCacheSync("drive-all")}
+              disabled={syncingTarget !== null}
+              className="cursor-pointer w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-[10px] md:text-xs font-bold uppercase tracking-widest transition-all bg-slate-950/80 border border-slate-800 text-amber-400 hover:bg-amber-950/40 hover:border-amber-500/40 disabled:opacity-50"
+            >
+              <span>Sync Full Drive</span>
+              <RefreshCw
+                size={13}
+                className={
+                  syncingTarget === "drive-all"
                     ? "animate-spin shrink-0"
                     : "shrink-0"
                 }

@@ -195,6 +195,17 @@ export async function PATCH(request: Request) {
     });
   }
 
+  if (target === "drive-all") {
+    revalidateTag("drive-data", { expire: 0 });
+    revalidatePath("/(public)/question-bank/[code]", "page");
+    revalidatePath("/api/course");
+
+    return NextResponse.json({
+      success: true,
+      message: "Full Drive cache revalidated",
+    });
+  }
+
   return NextResponse.json(
     { error: "Invalid revalidation target" },
     { status: 400 },
