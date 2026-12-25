@@ -57,11 +57,15 @@ export default function RoutineTable({
 
   const renderSubjectCell = (subject: string) => {
     if (!subject || subject === "-" || subject === "Free Slot") {
-      return <span className="text-slate-700 font-medium">-</span>;
+      return (
+        <div className="flex items-center justify-center min-h-22 py-2 px-1">
+          <span className="text-slate-700 font-medium">-</span>
+        </div>
+      );
     }
     if (subject === "Break") {
       return (
-        <div className="w-full h-full min-h-20 flex items-center justify-center bg-slate-900/40">
+        <div className="w-full h-full min-h-22 flex items-center justify-center bg-slate-900/40">
           <span className="text-amber-500/80 text-[16px] tracking-[0.15em] uppercase font-semibold">
             Break
           </span>
@@ -70,6 +74,7 @@ export default function RoutineTable({
     }
 
     const parts = subject.trim().split(/\s+/);
+    const room = parts.slice(2).join(" ");
     return (
       <div className="flex flex-col items-center justify-center py-2 px-1 gap-1.5 h-full min-h-22">
         <span className="text-cyan-400 font-semibold text-lg tracking-tight whitespace-nowrap">
@@ -81,9 +86,9 @@ export default function RoutineTable({
               {parts[1]}
             </span>
           )}
-          {parts[2] && (
+          {room && (
             <span className="text-slate-500 text-[12px] px-1.5 py-0.5 bg-slate-900 rounded-md border border-slate-800/60 whitespace-nowrap">
-              {parts[2]}
+              {room}
             </span>
           )}
         </div>

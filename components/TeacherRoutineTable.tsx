@@ -61,7 +61,11 @@ export default function TeacherRoutineTable({
     );
 
     if (!classInfo) {
-      return <span className="text-slate-800">—</span>;
+      return (
+        <div className="flex items-center justify-center min-h-25 py-3 px-2">
+          <span className="text-slate-800">—</span>
+        </div>
+      );
     }
 
     if (classInfo.subject === "Break") {
