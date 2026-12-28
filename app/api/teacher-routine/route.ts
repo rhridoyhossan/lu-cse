@@ -1,4 +1,4 @@
-import { DAYS, getRoutineData } from "@/lib/routineSheet";
+import { DAYS, findBreakIndex, getRoutineData } from "@/lib/routineSheet";
 import { NextResponse } from "next/server";
 import { unstable_cache } from "next/cache";
 
@@ -73,11 +73,7 @@ const getCachedTeacherRoutineIndex = unstable_cache(
         .replace(/\./g, ":"),
     );
 
-    const firstDataRow = sundaySheet[1] || [];
-    const breakColIndex = firstDataRow.findIndex(
-      (cell) => typeof cell === "string" && cell.toUpperCase().includes("BREAK"),
-    );
-    const breakIndex = breakColIndex > -1 ? breakColIndex - 2 : -1;
+    const breakIndex = findBreakIndex(data.valueRanges);
 
     // Pass 2: Fill routines in one walk
     const tempRoutines: Record<

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { DAYS, getRoutineData } from "@/lib/routineSheet";
+import { DAYS, findBreakIndex, getRoutineData } from "@/lib/routineSheet";
 import { unstable_cache } from "next/cache";
 
 interface BatchData {
@@ -54,12 +54,7 @@ const getCachedRoutineIndex = unstable_cache(
         .replace(/\./g, ":"),
     );
 
-    const firstDataRow = sundaySheet[1] || [];
-    const breakColIndex = firstDataRow.findIndex(
-      (cell) => typeof cell === "string" && cell.toUpperCase().includes("BREAK"),
-    );
-
-    const breakIndex = breakColIndex > -1 ? breakColIndex - 2 : -1;
+    const breakIndex = findBreakIndex(data.valueRanges);
 
     const dayMaps: Array<{ dayName: string; rowMap: Map<string, string[]> }> = [];
 
@@ -98,10 +93,15 @@ const getCachedRoutineIndex = unstable_cache(
             }
 
             const subject = targetRow ? targetRow[i + 2] : null;
+            const trimmed = subject ? subject.trim() : "";
+
+            if (trimmed.toUpperCase().includes("BREAK")) {
+              return { time, subject: "Break" };
+            }
 
             return {
               time,
-              subject: subject && subject.trim() !== "" ? subject.trim() : "-",
+              subject: trimmed !== "" ? trimmed : "-",
             };
           });
         }

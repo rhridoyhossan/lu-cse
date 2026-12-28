@@ -20,6 +20,30 @@ export interface RoutineSheetResponse {
   valueRanges?: SheetRangeValue[];
 }
 
+export function findBreakIndex(valueRanges?: SheetRangeValue[]): number {
+  if (!valueRanges) return -1;
+
+  for (const rangeData of valueRanges) {
+    const rows = rangeData.values || [];
+    for (let r = 0; r < rows.length; r++) {
+      const row = rows[r];
+      const col0 = String(row?.[0] || "").toUpperCase();
+      if (col0.includes("STUDENT NO") || col0.includes("BUS TIME")) {
+        continue;
+      }
+
+      for (let c = 2; c < (row?.length || 0); c++) {
+        const cell = row[c];
+        if (typeof cell === "string" && cell.toUpperCase().includes("BREAK")) {
+          return c - 2;
+        }
+      }
+    }
+  }
+
+  return -1;
+}
+
 export async function getRoutineData(): Promise<RoutineSheetResponse> {
   const db = await getBatchData();
 
