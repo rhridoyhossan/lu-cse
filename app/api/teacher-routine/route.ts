@@ -2,6 +2,8 @@ import { DAYS, findBreakIndex, getRoutineData } from "@/lib/routineSheet";
 import { NextResponse } from "next/server";
 import { unstable_cache } from "next/cache";
 
+export const revalidate = 2592000;
+
 interface TeacherSlot {
   time: string;
   batch: string;
@@ -188,13 +190,7 @@ export async function GET() {
   try {
     const result = await getCachedTeacherRoutineIndex();
 
-    return NextResponse.json(result, {
-      status: 200,
-      headers: {
-        "Cache-Control":
-          "public, s-maxage=2592000, stale-while-revalidate=86400",
-      },
-    });
+    return NextResponse.json(result, { status: 200 });
   } catch (error) {
     console.error(error);
     return NextResponse.json(

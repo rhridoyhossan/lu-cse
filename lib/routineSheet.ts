@@ -25,18 +25,43 @@ export function findBreakIndex(valueRanges?: SheetRangeValue[]): number {
 
   for (const rangeData of valueRanges) {
     const rows = rangeData.values || [];
+    let maxCols = 0;
+
     for (let r = 0; r < rows.length; r++) {
       const row = rows[r];
-      const col0 = String(row?.[0] || "").toUpperCase();
+      if (!row) continue;
+      if (row.length > maxCols) maxCols = row.length;
+
+      const col0 = String(row[0] || "").toUpperCase();
       if (col0.includes("STUDENT NO") || col0.includes("BUS TIME")) {
         continue;
       }
 
-      for (let c = 2; c < (row?.length || 0); c++) {
+      for (let c = 2; c < row.length; c++) {
         const cell = row[c];
         if (typeof cell === "string" && cell.toUpperCase().includes("BREAK")) {
           return c - 2;
         }
+      }
+    }
+
+    // Fallback: handle vertical "B", "R", "E", "A", "K" split across merged rows in a column
+    for (let c = 2; c < maxCols; c++) {
+      let colText = "";
+      for (let r = 1; r < rows.length; r++) {
+        const row = rows[r];
+        if (!row) continue;
+        const col0 = String(row[0] || "").toUpperCase();
+        if (col0.includes("STUDENT NO") || col0.includes("BUS TIME")) {
+          continue;
+        }
+        const cell = row[c];
+        if (typeof cell === "string" && cell.trim() !== "") {
+          colText += cell.trim().toUpperCase();
+        }
+      }
+      if (colText.includes("BREAK")) {
+        return c - 2;
       }
     }
   }

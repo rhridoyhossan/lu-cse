@@ -161,7 +161,9 @@ export async function PATCH(request: Request) {
   const { target, courseCode } = await request.json();
 
   if (target === "routine") {
+    revalidateTag("sheets", { expire: 0 });
     revalidateTag("routine-data", { expire: 0 });
+    revalidatePath("/routine");
     revalidatePath("/api/routine");
     revalidatePath("/api/teacher-routine");
 
